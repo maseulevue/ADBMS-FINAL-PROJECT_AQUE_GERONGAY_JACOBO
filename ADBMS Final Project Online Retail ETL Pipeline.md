@@ -132,14 +132,6 @@ Passing results to Streamlit without Pandas: DuckDB’s fetchall() returns plain
 - Charts: revenue per month, orders per month, top 10 products and top 10 countries.
 - Table of the top 10 customers.
 
-&#91;Insert screenshot: KPIs and monthly charts\]
-
-&#91;Insert screenshot: top products and countries\]
-
-&#91;Insert screenshot: top customers\]
-
-&#91;Insert screenshot: Norway filter\]
-
 ## 10. Results and conclusion
 
 | Measure | Result |
