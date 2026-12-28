@@ -3,6 +3,7 @@
 ADBMS Final Project (Advanced Database Management Systems)
 
 **Authors:** Aque, Hannah Dennisse Y. · Gerongay, Rusjane K. · Jacobo, Jynobelle
+
 **Instructor:** Sir Amiel Ryan James M. Nayve
 
 ## About
