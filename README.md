@@ -1,84 +1,89 @@
-# Commonplace.
+# Online Retail ETL Pipeline
 
-> *Learning by doing.*
+ADBMS Final Project (Advanced Database Management Systems)
 
-Commonplace is a small, frontend-only social space built around privacy, choice, and real conversations. It is a practice project made with plain **HTML, CSS, and JavaScript**: no backend, no database, and no APIs. Everything you see is handled in the browser with local storage.
+**Authors:** Aque, Hannah Dennisse Y. · Gerongay, Rusjane K. · Jacobo, Jynobelle
+**Instructor:** Sir Amiel Ryan James M. Nayve
 
----
+## About
 
-## Features
+An ETL pipeline and interactive dashboard for two years of online retail transactions. Data is processed with **DuckDB** using raw SQL, stored as **Parquet** files and a DuckDB database, and shown in a **Streamlit** dashboard. Our code does not use Pandas.
 
-- **Community feed:** write and share short posts (up to 500 characters) with a live character counter
-- **Feed filter:** switch between everyone's posts and only your own
-- **Chronological order:** posts are shown in time order, with no engagement ranking or recommendation model
-- **Local profile:** edit your display name and bio, and see your post count
-- **Demo login and sign-up:** create a profile that is saved only in your browser
-- **Privacy room:** a plain-language page explaining how data is handled, with a button to clear all local data
-- **About page:** the idea behind the project, the tech stack, and the developer
-- **Responsive layout:** sidebar navigation on desktop and a mobile header on smaller screens
-- **Tracking-free:** no analytics scripts, ad pixels, external fonts, or third-party APIs
+Full write-up: [Project documentation](ADBMS%20Final%20Project%20Online%20Retail%20ETL%20Pipeline.pdf)
 
-## Pages
+## Dataset
 
-| Page | File | Description |
+**Online Retail II**, UCI Machine Learning Repository: https://archive.ics.uci.edu/dataset/502/online+retail+ii
+Licensed CC BY 4.0. It has 1,067,371 transactions from December 2009 to December 2011, across two sheets.
+
+## Pipeline
+
+| Stage | Script | Output |
 | --- | --- | --- |
-| Home / Feed | `index.html` | Post composer and community feed |
-| My profile | `pages/profile.html` | Profile card, bio editing, and your posts |
-| Privacy room | `pages/privacy.html` | How data works, plus clear-data controls |
-| About us | `pages/about.html` | Project concept, build notes, and developer info |
-| Log in | `pages/login.html` | Demo login (password is not checked or stored) |
-| Sign up | `pages/signup.html` | Create a local demo profile |
+| Extract (Bronze) | `extract.py` | `data/bronze/online_retail.parquet` |
+| Transform (Silver) | `transform.py` | `data/silver/online_retail.parquet` |
+| Load (Gold) | `load.py` | `data/retail.duckdb` |
+| Dashboard | `dashboard.py` | Streamlit app on localhost |
 
-## Tech Stack
+Supporting scripts: `inspect_bronze.py` (view the Bronze data) and `check_quality.py` (count data problems before cleaning).
 
-1. **HTML** for structure
-2. **CSS** for the visual system
-3. **JavaScript** for interactions
-4. **Local storage** for demo state
+## Verified results
 
-## Project Structure
+- Bronze: 1,067,371 rows, matching the figure published by UCI.
+- Silver: 1,033,036 rows after removing 34,335 exact duplicates.
+- Gold totals match Silver: £19,645,617.807 revenue, 39,516 orders, 11,188,141 units.
 
-```
-commonplace/
-├── index.html
-├── pages/
-│   ├── about.html
-│   ├── login.html
-│   ├── privacy.html
-│   ├── profile.html
-│   └── signup.html
-├── src/
-│   ├── css/
-│   │   └── style.css
-│   └── js/
-│       └── main.js
-└── assets/
-    └── img/
-        └── mark.svg
-```
+## Dashboard
 
-## Getting Started
+- Filters: month range and country
+- KPIs: revenue, orders, average order value, units sold, identified customers, cancelled value
+- Charts: revenue per month, orders per month, top 10 products, top 10 countries
+- Table: top 10 customers
 
-No build step or installation is needed.
+## How to run
 
-1. Clone the repository:
-   ```bash
-   git clone https://github.com/<your-username>/<your-repo-name>.git
+The `data/` folder is not in this repository, so the dataset must be added first.
+
+1. Install Python, then the libraries:
+
    ```
-2. Open the project folder.
-3. Open `index.html` in your browser, or use a local server such as the VS Code **Live Server** extension.
+   py -m pip install -r requirements.txt
+   ```
 
-## How Data Works
+2. Download the dataset from the link above and place `online_retail_II.xlsx` in `data/raw/` (create the folders if needed).
+3. Run the pipeline, one script at a time:
 
-This project has no server, so all demo data (posts, profile details, and the saved session) lives in your browser's **local storage**. You can remove it at any time from the **Privacy room** using the **Clear local data** button, or by clearing your site data in the browser.
+   ```
+   py extract.py
+   py transform.py
+   py load.py
+   ```
 
-## Important Note
+4. Start the dashboard:
 
-This is a practice project, **not a secure production service**. Local storage is not encrypted and can be read by scripts running on the same origin. Please do not enter real passwords or sensitive information. A real privacy-first platform would also need security review, secure authentication, clear data policies, and careful hosting.
+   ```
+   py -m streamlit run dashboard.py
+   ```
 
-## Author
+`extract.py` needs an internet connection on its first run, so DuckDB can install its Excel extension.
 
-**Hannah Dennisse Aque**
-Built with HTML, CSS, and JavaScript.
+Tested with Python 3.15.3, DuckDB 2.0.1 and Streamlit 1.68.0 on Windows.
 
-*There's a million things I haven't done, but just you wait.*
+## Folder structure
+
+```
+retail_etl/
+├── data/                 (not uploaded)
+│   ├── raw/              original Excel file
+│   ├── bronze/           raw data as Parquet
+│   ├── silver/           cleaned data as Parquet
+│   └── retail.duckdb     Gold tables
+├── extract.py
+├── transform.py
+├── load.py
+├── dashboard.py
+├── inspect_bronze.py
+├── check_quality.py
+├── requirements.txt
+└── ADBMS Final Project Online Retail ETL Pipeline.pdf
+```
